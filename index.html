@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Suggestion App</title>
+    <style>
+        body { margin: 0; font-family: sans-serif; overflow: auto; background: url('math.jpg') center/cover no-repeat fixed; }
+        
+        #login-page { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+        .box { background: rgba(255, 255, 255, 0.2); padding: 25px; border-radius: 15px; text-align: center; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.3); }
+        .header-box { background: rgba(173, 216, 230, 0.6); padding: 10px; border-radius: 10px; margin-bottom: 15px; font-weight: bold; }
+        #word-pool { font-weight: bold; font-size: 1.2em; margin-bottom: 10px; color: #333; }
+        .word-item { display: inline-block; animation: fadeIn 2s forwards; opacity: 0; margin: 0 5px; }
+        
+        #home-page { display: none; text-align: center; padding: 50px 20px; position: relative; }
+        .popup { display: none; padding: 20px; background: gold; border-radius: 10px; margin: 20px; font-size: 20px; }
+        .animation-box { width: 100px; height: 100px; margin: 20px auto; }
+        .animation-box img { width: 100%; height: 100%; }
+        
+        .grid-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; padding: 20px; }
+        .grid-item { padding: 20px; color: white; text-decoration: none; border-radius: 10px; font-weight: bold; transition: transform 0.2s; }
+        .grid-item:hover { transform: scale(1.05); }
+        
+        .exit-btn { margin-top: 30px; padding: 10px 20px; background: red; color: white; border: none; border-radius: 5px; cursor: pointer; }
+
+        @keyframes fadeIn { to { opacity: 1; } }
+        
+        /* Flower animation */
+        .flower { position: fixed; top: -50px; font-size: 24px; z-index: 1000; animation: fall 8s linear forwards; }
+        @keyframes fall { to { transform: translateY(100vh); } }
+    </style>
+</head>
+<body>
+
+    <div id="login-page">
+        <div class="header-box">গনিত বিভাগ সাজেশন</div><div class="header-box">   01791090185<br>
+BKash/Nagad 50৳</div>
+        <div class="box">
+            <h3>যেকোনো একটি শব্দ লিখুন:</h3>
+            <div id="word-pool"></div>
+            <input type="text" id="userInput" placeholder="শব্দটি লিখুন...">
+            <button onclick="checkLogin()">সাবমিট</button>
+        </div>
+    </div>
+
+    <div id="home-page">
+        <div id="welcome-popup" class="popup">স্বাগতম!</div>
+        <div class="animation-box"><img src="O.jpg" alt="Logo"></div>
+        <h1>ম্যাথ সাজেশন PDF</h1>
+        
+        <div class="grid-container">
+            <a href="Funda.pdf" class="grid-item" style="background: #e74c3c;">Fundamental of Mathematics</a>
+            <a href="Cal.pdf" class="grid-item" style="background: #3498db;">Calculus-1</a>
+            <a href="Lin.pdf" class="grid-item" style="background: #9b59b6;">Linear Algebra</a>
+            <a href="geo.pdf" class="grid-item" style="background: #f1c40f;">Geometry</a>
+            <a href="phy1.pdf" class="grid-item" style="background: #e67e22;">Physics-1</a>
+            <a href="phy2.pdf" class="grid-item" style="background: #2ecc71;">Physics-2</a>
+            <a href="chem.pdf" class="grid-item" style="background: #1abc9c;">Chemistry-1</a>
+            <a href="his.pdf" class="grid-item" style="background: #34495e;">History</a>
+            <a href="ict.pdf" class="grid-item" style="background: #7f8c8d;">ICT</a>
+        </div>
+        <button class="exit-btn" onclick="logout()">Exit</button>
+    </div>
+
+    <audio id="siren" src="siren.mp3"></audio>
+
+    <script>
+        const correctWords = ["কলম", "বই", "কদম", "শাপলা", "কলস", "চশমা", "চেয়ার", "ব্রাজিল", "রোনালদো", "ময়না", "গয়না"];
+        const scrambledWords = ["কমল", "ইব", "কমদ", "পলাশা", "কসল", "শচমা", "য়ারচে", "জিলব্রা", "রোলনাদো", "নায়মা", "গনয়া"];
+        
+        if (localStorage.getItem("isLoggedIn") === "true") {
+            document.getElementById('login-page').style.display = 'none';
+            document.getElementById('home-page').style.display = 'block';
+            startFlowerAnimation();
+        }
+
+        const pool = document.getElementById('word-pool');
+        scrambledWords.sort(() => Math.random() - 0.5).forEach((word, index) => {
+            const span = document.createElement('span');
+            span.className = 'word-item';
+            span.style.animationDelay = (index * 0.5) + 's';
+            span.innerText = word + (index < scrambledWords.length - 1 ? ', ' : '');
+            pool.appendChild(span);
+        });
+
+        function checkLogin() {
+            const input = document.getElementById('userInput').value;
+            if (correctWords.includes(input)) {
+                document.getElementById('siren').play();
+                localStorage.setItem("isLoggedIn", "true");
+                setTimeout(() => {
+                    document.getElementById('login-page').style.display = 'none';
+                    document.getElementById('home-page').style.display = 'block';
+                    showHome();
+                    startFlowerAnimation();
+                }, 6000);
+            } else {
+                alert("সঠিক শব্দ লিখুন!");
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem("isLoggedIn");
+            location.reload();
+        }
+
+        function showHome() {
+            const popup = document.getElementById('welcome-popup');
+            popup.style.display = 'block';
+            setTimeout(() => { popup.style.display = 'none'; }, 6000);
+        }
+
+        function startFlowerAnimation() {
+            const interval = setInterval(() => {
+                const flower = document.createElement('div');
+                flower.innerHTML = '🌸';
+                flower.className = 'flower';
+                flower.style.left = Math.random() * 100 + 'vw';
+                document.body.appendChild(flower);
+                setTimeout(() => flower.remove(), 8000);
+            }, 300);
+            setTimeout(() => clearInterval(interval), 8000);
+        }
+    </script>
+</body>
+</html>
